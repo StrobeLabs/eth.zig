@@ -47,14 +47,15 @@ pub fn encodeAddress(public_key: [32]u8) [ADDRESS_LEN]u8 {
 }
 
 /// Nano private key at `m/44'/165'/{index}'` (SLIP-0010 ed25519), the path
-/// BIP-39 Nano wallets use.
-pub fn privateKey(seed: [64]u8, index: u32) [32]u8 {
-    const path = [_]u32{ 44 | HARDENED, 165 | HARDENED, index | HARDENED };
+/// BIP-39 Nano wallets use. `index` is the unhardened account number; it is a
+/// `u31` so that, e.g., 0 and 0x80000000 cannot name the same hardened child.
+pub fn privateKey(seed: [64]u8, index: u31) [32]u8 {
+    const path = [_]u32{ 44 | HARDENED, 165 | HARDENED, @as(u32, index) | HARDENED };
     return sol.slip10(&seed, &path);
 }
 
 /// Nano address at `m/44'/165'/{index}'`.
-pub fn address(seed: [64]u8, index: u32) ![ADDRESS_LEN]u8 {
+pub fn address(seed: [64]u8, index: u31) ![ADDRESS_LEN]u8 {
     return encodeAddress(try publicKey(privateKey(seed, index)));
 }
 
@@ -98,4 +99,6 @@ test "nano abandon m/44'/165'/{0,1}'" {
     try std.testing.expectEqualStrings("nano_1p6hocygi1pzjidi3hho3wn85qiw3ykapg7khu9b45dwf7momgqoytn1c1jz", &a0);
     const a1 = try address(seed, 1);
     try std.testing.expectEqualStrings("nano_3azjx8batwxj4edfsc3jzkh7sf1dga8e1cdwtw7w3dh6jkm5dbm1ickbuaic", &a1);
+    // the largest account index is still accepted
+    _ = try address(seed, std.math.maxInt(u31));
 }
