@@ -34,6 +34,7 @@ pub const mnemonic = @import("mnemonic.zig");
 pub const hd_wallet = @import("hd_wallet.zig");
 pub const btc = @import("btc.zig");
 pub const sol = @import("sol.zig");
+pub const nano = @import("nano.zig");
 pub const ripemd160 = @import("ripemd160.zig");
 
 // -- Layer 6: Transport --
@@ -133,6 +134,7 @@ test {
     _ = @import("hd_wallet.zig");
     _ = @import("btc.zig");
     _ = @import("sol.zig");
+    _ = @import("nano.zig");
     _ = @import("ripemd160.zig");
     // Layer 6
     _ = @import("json_rpc.zig");
